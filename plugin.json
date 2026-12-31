@@ -106,6 +106,14 @@
       "section": "advanced"
     },
     {
+      "id": "api_url",
+      "label": "Dispatcharr URL",
+      "type": "string",
+      "default": "http://127.0.0.1:9191",
+      "help_text": "Dispatcharr as seen from inside its own container. Change it only if DISPATCHARR_PORT was changed.",
+      "section": "advanced"
+    },
+    {
       "id": "width",
       "label": "Width (px)",
       "type": "number",

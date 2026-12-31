@@ -616,6 +616,7 @@ def test_settings_read_by_the_code_are_declared_in_the_manifest(manifest):
         "media_source",
         "media_source_full",
         "port",
+        "api_url",
         "width",
         "height",
         "fps",
@@ -629,6 +630,63 @@ def test_settings_read_by_the_code_are_declared_in_the_manifest(manifest):
         "in_use_top",
     }
     assert used <= declared
+
+
+def test_the_dispatcharr_url_setting_starts_at_the_standard_port(loaded_module, manifest):
+    field = next(field for field in manifest["fields"] if field["id"] == "api_url")
+    assert field["type"] == "string"
+    assert field["default"] == loaded_module.DEFAULT_API_URL == "http://127.0.0.1:9191"
+
+
+@pytest.mark.parametrize(
+    ("settings", "url"),
+    [
+        ({}, "http://127.0.0.1:9191"),
+        ({"api_url": None}, "http://127.0.0.1:9191"),
+        ({"api_url": "  "}, "http://127.0.0.1:9191"),
+        ({"api_url": " http://127.0.0.1:9292 "}, "http://127.0.0.1:9292"),
+    ],
+)
+def test_the_dispatcharr_url_of_an_apply_reaches_the_server_and_its_restarts(
+    loaded_module, isolated_runtime, monkeypatch, settings, url
+):
+    spawned: list[list[str]] = []
+    module = loaded_module
+    media = _card(module)
+    monkeypatch.setattr(module.process, "port_is_free", lambda *_a: True)
+    monkeypatch.setattr(module.process, "is_running", lambda *_a: False)
+    monkeypatch.setattr(
+        module.process, "spawn", lambda _base, arguments, *_a, **_k: spawned.append(arguments) or 7
+    )
+    monkeypatch.setattr(module.Plugin, "_wait_for_port", lambda self, port: True)
+    monkeypatch.setattr(
+        module.media_module, "resolve", lambda *_a: module.media_module.Resolved(media.path, False)
+    )
+    monkeypatch.setattr(module.media_module, "inspect", lambda _path: media)
+    monkeypatch.setattr(module.targeting, "target_channel_ids", lambda *_a: [])
+    nothing = module.targeting.Attachment(0, 0, 0)
+    monkeypatch.setattr(module.targeting, "attach", lambda *_a: nothing)
+    result = module.Plugin().run("apply", {}, {"settings": {"api_key": "k", **settings}})
+    assert result["status"] == "ok", result
+    assert _supervise(module.Plugin(), {"api_key": "k"}) == ""
+    assert [arguments[arguments.index("--api-url") + 1] for arguments in spawned] == [url, url]
+
+
+def test_an_apply_from_before_the_dispatcharr_url_setting_restarts_with_the_default(
+    loaded_module, isolated_runtime
+):
+    values = json.loads(_signature(loaded_module))
+    del values["api_url"]
+    arguments = loaded_module.Plugin()._server_arguments(values, 9721)
+    assert arguments[arguments.index("--api-url") + 1] == "http://127.0.0.1:9191"
+
+
+def test_another_dispatcharr_url_starts_the_server_again(loaded_module):
+    plugin, card = loaded_module.Plugin(), _card(loaded_module)
+    options = loaded_module.EncodeOptions.normalized()
+    assert plugin._signature(card, options, 9721, True) != plugin._signature(
+        card, options, 9721, True, api_url="http://127.0.0.1:9292"
+    )
 
 
 def test_the_channels_in_use_are_off_by_default(manifest):
