@@ -20,6 +20,7 @@ try:
     from .could_not_dispatch import state as state_module
     from .could_not_dispatch.constants import (
         API_KEY_ENV,
+        DEFAULT_API_URL,
         DEFAULT_PORT,
         HEALTH_PATH,
         IN_USE_FILE_NAME,
@@ -47,6 +48,7 @@ except ImportError:
     from could_not_dispatch import state as state_module
     from could_not_dispatch.constants import (
         API_KEY_ENV,
+        DEFAULT_API_URL,
         DEFAULT_PORT,
         HEALTH_PATH,
         IN_USE_FILE_NAME,
@@ -140,6 +142,10 @@ def _api_key(settings: dict) -> str:
     return str(settings.get("api_key") or "").strip()
 
 
+def _api_url(values: dict) -> str:
+    return str(values.get("api_url") or "").strip() or DEFAULT_API_URL
+
+
 class Plugin:
     name = _MANIFEST.get("name", PLUGIN_NAME)
     version = _MANIFEST.get("version", PLUGIN_VERSION)
@@ -228,10 +234,13 @@ class Plugin:
         options = self._encode_options(settings, media)
 
         api_key = _api_key(settings)
-        signature = self._signature(media, options, port, bool(api_key), full, caption, empty)
+        api_url = _api_url(settings)
+        signature = self._signature(
+            media, options, port, bool(api_key), full, caption, empty, api_url
+        )
 
         started = self._ensure_process(
-            signature, media, options, port, api_key, full, caption, empty
+            signature, media, options, port, api_key, full, caption, empty, api_url
         )
 
         channel_ids = targeting.target_channel_ids(
@@ -463,6 +472,7 @@ class Plugin:
         full: media_module.Media | None = None,
         caption: Caption | None = None,
         empty: media_module.Media | None = None,
+        api_url: str = DEFAULT_API_URL,
     ) -> bool:
         state = self._state()
         pid = state.get("pid")
@@ -471,7 +481,7 @@ class Plugin:
             if state.get("signature") == signature and not self._older(state):
                 return False
             process.terminate(pid, token)
-        self._start_process(media, options, port, api_key, full, caption, empty)
+        self._start_process(media, options, port, api_key, full, caption, empty, api_url)
         return True
 
     def _older(self, state: dict) -> bool:
@@ -497,8 +507,11 @@ class Plugin:
         full: media_module.Media | None = None,
         caption: Caption | None = None,
         empty: media_module.Media | None = None,
+        api_url: str = DEFAULT_API_URL,
     ) -> None:
-        values = self._applied_values(media, options, port, bool(api_key), full, caption, empty)
+        values = self._applied_values(
+            media, options, port, bool(api_key), full, caption, empty, api_url
+        )
         self._spawn(values, api_key)
 
     def _spawn(self, values: dict, api_key: str) -> None:
@@ -581,6 +594,8 @@ class Plugin:
             str(values["video_kbps"]),
             "--plugin-key",
             self._key,
+            "--api-url",
+            _api_url(values),
         ]
         if values.get("has_audio"):
             arguments.append("--has-audio")
@@ -630,9 +645,10 @@ class Plugin:
         full: media_module.Media | None = None,
         caption: Caption | None = None,
         empty: media_module.Media | None = None,
+        api_url: str = DEFAULT_API_URL,
     ) -> str:
         return json.dumps(
-            self._applied_values(media, options, port, recovery, full, caption, empty),
+            self._applied_values(media, options, port, recovery, full, caption, empty, api_url),
             sort_keys=True,
         )
 
@@ -645,6 +661,7 @@ class Plugin:
         full: media_module.Media | None = None,
         caption: Caption | None = None,
         empty: media_module.Media | None = None,
+        api_url: str = DEFAULT_API_URL,
     ) -> dict:
         return {
             "full_media": str(full.path) if full else "",
@@ -660,6 +677,7 @@ class Plugin:
             "kind": media.kind,
             "has_audio": media.has_audio,
             "port": port,
+            "api_url": api_url,
             "width": options.width,
             "height": options.height,
             "fps": options.fps,

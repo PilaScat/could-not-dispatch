@@ -740,6 +740,17 @@ def test_the_server_sends_channels_back_only_with_a_key():
         broadcaster.close()
 
 
+def test_the_server_calls_the_dispatcharr_url_it_is_given():
+    broadcaster = Broadcaster(["ffmpeg"])
+    try:
+        given = build_recovery(SLATE_URL, "key", broadcaster, api_url="http://127.0.0.1:9292")
+        assert given is not None and given._api.base_url == "http://127.0.0.1:9292"
+        default = build_recovery(SLATE_URL, "key", broadcaster)
+        assert default is not None and default._api.base_url == "http://127.0.0.1:9191"
+    finally:
+        broadcaster.close()
+
+
 def test_the_server_watches_the_url_the_plugin_attaches():
     assert slate_url("127.0.0.1", 9721, "/slate.ts") == SLATE_URL
 

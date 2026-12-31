@@ -23,6 +23,11 @@ Decisions, traps and the release routine. What the plugin does for a user is in 
   Losing the leadership does not stop the server, so the next leader adopts it; `stop()` kills
   it on reload, disable and delete, and `remove` empties the state. A service whose
   `plugin.json` on disk is newer than its own code starts nothing.
+- **The Dispatcharr URL is a setting** (`api_url`, 0.9.0, PilaScat/gluetun-rotate#3), with the
+  same id, label and default as in Underfed and Gluetun Rotate. Dispatcharr listens on
+  `DISPATCHARR_PORT` inside its container, 9191 unless changed. It is part of the `signature`,
+  so an Apply with another URL starts the server again; a signature from before 0.9.0 has none
+  and gets the default.
 - **The server starts with `os.posix_spawn`** (0.8.0): the leader can be a uWSGI worker with
   gevent's `patch_all()`, where `fork()` can hang in gevent's atfork handler.
   `POSIX_SPAWN_CLOSEFROM` from 3 keeps uWSGI's sockets out of the server, and `PYTHONSAFEPATH`

@@ -19,12 +19,12 @@ from .caption import InUseCaption, InUseFile
 from .constants import (
     API_KEY_ENV,
     CHUNK_SIZE,
+    DEFAULT_API_URL,
     DEFAULT_FPS,
     DEFAULT_HEIGHT,
     DEFAULT_PORT,
     DEFAULT_VIDEO_KBPS,
     DEFAULT_WIDTH,
-    DISPATCHARR_URL,
     ENCODER_RESTART_BACKOFF_SECONDS,
     HEALTH_PATH,
     IDLE_SHUTDOWN_SECONDS,
@@ -402,6 +402,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--fps", type=int, default=DEFAULT_FPS)
     parser.add_argument("--video-kbps", type=int, default=DEFAULT_VIDEO_KBPS)
     parser.add_argument("--plugin-key", default=PLUGIN_KEY)
+    parser.add_argument("--api-url", default=DEFAULT_API_URL)
     return parser.parse_args(argv)
 
 
@@ -415,6 +416,7 @@ def build_recovery(
     *broadcasters: Broadcaster,
     in_use_file: Path | None = None,
     plugin_key: str = PLUGIN_KEY,
+    api_url: str = DEFAULT_API_URL,
 ) -> Recovery | None:
     if not api_key:
         return None
@@ -422,7 +424,7 @@ def build_recovery(
     def watching() -> int:
         return sum(broadcaster.subscriber_count() for broadcaster in broadcasters)
 
-    api = Dispatcharr(DISPATCHARR_URL, api_key, plugin_key)
+    api = Dispatcharr(api_url, api_key, plugin_key)
     on_in_use = None
     if in_use_file is not None:
         on_in_use = InUseCaption(InUseFile(in_use_file), api.current_programs, _log).update
@@ -469,6 +471,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         *cards,
         in_use_file=caption.text_file if caption is not None else None,
         plugin_key=args.plugin_key,
+        api_url=args.api_url,
     )
     server = SlateServer(
         (args.host, args.port),

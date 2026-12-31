@@ -4,7 +4,7 @@ from pathlib import Path
 
 PLUGIN_NAME = "Could Not Dispatch"
 PLUGIN_SLUG = "could-not-dispatch"
-PLUGIN_VERSION = "0.8.0"
+PLUGIN_VERSION = "0.9.0"
 PLUGIN_DESCRIPTION = (
     "Plays a looping image or video when every stream on a channel has failed, "
     "so viewers see a message instead of an error. It can show a different card when the "
@@ -21,7 +21,7 @@ LISTEN_HOST = "127.0.0.1"
 RUN_TOKEN_ENV = "COULD_NOT_DISPATCH_RUN_TOKEN"
 API_KEY_ENV = "COULD_NOT_DISPATCH_API_KEY"
 
-DISPATCHARR_URL = "http://127.0.0.1:9191"
+DEFAULT_API_URL = "http://127.0.0.1:9191"
 API_TIMEOUT_SECONDS = 10.0
 RECOVERY_POLL_SECONDS = 10.0
 RECOVERY_FAST_POLL_SECONDS = 2.0

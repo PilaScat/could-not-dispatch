@@ -1,6 +1,6 @@
 {
   "name": "Could Not Dispatch",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Plays a looping image or video when every stream on a channel has failed, so viewers see a message instead of an error. It can show a different card when the provider is full or when a channel has no stream of its own, list the channels in use, and send channels back to their stream.",
   "author": "PilaScat",
   "license": "MIT",
@@ -111,6 +111,14 @@
       "type": "number",
       "default": 9721,
       "help_text": "Port the fallback stream listens on, inside the Dispatcharr container. Change it only on a conflict.",
+      "section": "advanced"
+    },
+    {
+      "id": "api_url",
+      "label": "Dispatcharr URL",
+      "type": "string",
+      "default": "http://127.0.0.1:9191",
+      "help_text": "Dispatcharr as seen from inside its own container. Change it only if DISPATCHARR_PORT was changed.",
       "section": "advanced"
     },
     {
