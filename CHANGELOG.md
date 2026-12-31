@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The Dispatcharr URL is a setting** (PilaScat/gluetun-rotate#3). The plugin always called
+  Dispatcharr on port 9191: with one listening on another port, channels stayed on the card and
+  the card for a full provider was never shown. The new **Dispatcharr URL** setting, under
+  Advanced, is `http://127.0.0.1:9191` by default; nothing changes for installs that keep it.
+
 ## 0.8.0 — 2026-11-17
 
 - **Apply works on Dispatcharr 0.34.0.** That version wraps the network calls of plugins, and
